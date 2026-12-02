@@ -366,10 +366,12 @@ export async function adminUpdateDeliveryStatus(deliveryId, status) {
   if (!allowed.includes(status)) {
     throw new Error("Invalid delivery status.");
   }
-  return prisma.delivery.update({
-    where: { id: Number(deliveryId) },
-    data: { status },
-  });
+  return withDbRetry(() =>
+    prisma.delivery.update({
+      where: { id: Number(deliveryId) },
+      data: { status },
+    })
+  );
 }
 
 export async function adminUpdateSubscriptionStatus(subscriptionId, status) {
@@ -377,13 +379,15 @@ export async function adminUpdateSubscriptionStatus(subscriptionId, status) {
   if (!allowed.includes(status)) {
     throw new Error("Invalid subscription status.");
   }
-  return prisma.subscription.update({
-    where: { id: Number(subscriptionId) },
-    data: {
-      status,
-      ...(status === "Active" ? { pauseStartDate: null, resumeDate: null } : {}),
-    },
-  });
+  return withDbRetry(() =>
+    prisma.subscription.update({
+      where: { id: Number(subscriptionId) },
+      data: {
+        status,
+        ...(status === "Active" ? { pauseStartDate: null, resumeDate: null } : {}),
+      },
+    })
+  );
 }
 
 export async function adminCreateJuice({
@@ -394,16 +398,24 @@ export async function adminCreateJuice({
   category,
   image,
 }) {
-  return prisma.juice.create({
-    data: {
-      name: name.trim(),
-      description: description.trim(),
-      ingredients: ingredients.trim(),
-      price: Number(price),
-      category: category.trim() || "Fresh",
-      image: image?.trim() || "/images/orange-sunrise.jpg",
-      popular: false,
-    },
+  const cleanName = name.trim();
+  return withDbRetry(async () => {
+    const existing = await prisma.juice.findUnique({ where: { name: cleanName } });
+    if (existing) {
+      throw new Error(`"${cleanName}" already exists on the juice menu.`);
+    }
+
+    return prisma.juice.create({
+      data: {
+        name: cleanName,
+        description: description.trim(),
+        ingredients: ingredients.trim(),
+        price: Number(price),
+        category: category.trim() || "Fresh",
+        image: image?.trim() || "/images/orange-sunrise.jpg",
+        popular: false,
+      },
+    });
   });
 }
 
@@ -412,8 +424,10 @@ export async function adminUpdateJuicePrice(juiceId, price) {
   if (!Number.isFinite(numPrice) || numPrice < 20) {
     throw new Error("Price must be at least ₹20.");
   }
-  return prisma.juice.update({
-    where: { id: Number(juiceId) },
-    data: { price: Math.round(numPrice) },
-  });
+  return withDbRetry(() =>
+    prisma.juice.update({
+      where: { id: Number(juiceId) },
+      data: { price: Math.round(numPrice) },
+    })
+  );
 }

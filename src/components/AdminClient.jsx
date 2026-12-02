@@ -599,6 +599,17 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
                     className="form-input"
                   />
                 </div>
+                <div className="form-group">
+                  <label className="form-label">Bottle Style</label>
+                  <select name="image" className="form-select">
+                    <option value="/images/orange-sunrise.jpg">Citrus Bottle</option>
+                    <option value="/images/green-detox.jpg">Green Detox Bottle</option>
+                    <option value="/images/watermelon-splash.jpg">Watermelon Bottle</option>
+                    <option value="/images/mango-bliss.jpg">Tropical Mango Bottle</option>
+                    <option value="/images/pineapple-punch.jpg">Pineapple Bottle</option>
+                    <option value="/images/abc-juice.jpg">Ruby ABC Bottle</option>
+                  </select>
+                </div>
               </div>
               <div className="form-group">
                 <label className="form-label">Description</label>
