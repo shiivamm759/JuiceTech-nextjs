@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import {
   Activity,
   Citrus,
@@ -39,6 +39,20 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
   const [activeTab, setActiveTab] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [deliveryFilter, setDeliveryFilter] = useState("ALL");
+  const sectionAnchorRef = useRef(null);
+
+  function jumpToTab(tabId, filter = null) {
+    setActiveTab(tabId);
+    if (filter !== null) {
+      setDeliveryFilter(filter);
+    }
+    setTimeout(() => {
+      sectionAnchorRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 40);
+  }
 
   const [delState, delAction] = useActionState(updateDeliveryStatusAction, initialState);
   const [subState, subAction] = useActionState(updateSubscriptionStatusAction, initialState);
@@ -145,7 +159,11 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
 
       {/* KPI Grid */}
       <div className={styles.kpiGrid}>
-        <div className={`card ${styles.kpiCard}`}>
+        <button
+          type="button"
+          onClick={() => jumpToTab("USERS")}
+          className={`card ${styles.kpiCard}`}
+        >
           <div className={styles.kpiTop}>
             <span>Total Users</span>
             <span
@@ -160,9 +178,13 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
             {users.filter((u) => u.role === "CUSTOMER").length} customers •{" "}
             {users.filter((u) => u.role === "ADMIN").length} admins
           </div>
-        </div>
+        </button>
 
-        <div className={`card ${styles.kpiCard}`}>
+        <button
+          type="button"
+          onClick={() => jumpToTab("SUBS")}
+          className={`card ${styles.kpiCard}`}
+        >
           <div className={styles.kpiTop}>
             <span>Active Subscriptions</span>
             <span
@@ -176,9 +198,13 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
           <div className={styles.kpiSub}>
             {pausedSubs.length} paused • {expiredSubs.length} expired
           </div>
-        </div>
+        </button>
 
-        <div className={`card ${styles.kpiCard}`}>
+        <button
+          type="button"
+          onClick={() => jumpToTab("ORDERS", "Scheduled")}
+          className={`card ${styles.kpiCard}`}
+        >
           <div className={styles.kpiTop}>
             <span>Pending Deliveries</span>
             <span
@@ -192,9 +218,13 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
           <div className={styles.kpiSub}>
             {deliveredCount} delivered • {skippedCount} skipped
           </div>
-        </div>
+        </button>
 
-        <div className={`card ${styles.kpiCard}`}>
+        <button
+          type="button"
+          onClick={() => jumpToTab("USERS")}
+          className={`card ${styles.kpiCard}`}
+        >
           <div className={styles.kpiTop}>
             <span>Total Wallet Pool</span>
             <span
@@ -208,7 +238,7 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
             ₹{totalWalletBalance.toLocaleString("en-IN")}
           </div>
           <div className={styles.kpiSub}>Across all customer wallets</div>
-        </div>
+        </button>
       </div>
 
       {/* Operations Breakdown Bars */}
@@ -307,7 +337,12 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
       </div>
 
       {/* Interactive Section Tabs */}
-      <div className={styles.tabBar} role="tablist" aria-label="Admin sections">
+      <div
+        ref={sectionAnchorRef}
+        className={styles.tabBar}
+        role="tablist"
+        aria-label="Admin sections"
+      >
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

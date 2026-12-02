@@ -62,16 +62,20 @@
 }
 
 .kpiCard {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .kpiCard:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
+  border-color: rgba(46, 125, 50, 0.4);
 }
 
 .kpiTop {
