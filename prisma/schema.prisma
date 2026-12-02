@@ -1,0 +1,112 @@
+// Prisma Schema for JuiceTech (Supabase PostgreSQL)
+// Demonstrates ORM models, relationships, constraints, and environment variables.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  password      String
+  role          String         @default("CUSTOMER") // "CUSTOMER" or "ADMIN"
+  phone         String?
+  address       String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  subscriptions Subscription[]
+  juicePlans    JuicePlan[]
+  wallet        Wallet?
+  deliveries    Delivery[]
+}
+
+model Juice {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  description String
+  ingredients String
+  price       Int         // Price per bottle in INR (₹)
+  image       String
+  category    String      // e.g. "Citrus", "Detox", "Tropical", "Immunity"
+  calories    Int         @default(120)
+  vitaminC    String      @default("85% DV")
+  sugar       String      @default("14g natural")
+  popular     Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+
+  juicePlans  JuicePlan[]
+  deliveries  Delivery[]
+}
+
+model Subscription {
+  id             Int       @id @default(autoincrement())
+  userId         Int
+  planName       String    // "Starter", "Weekly", "Monthly"
+  price          Int       // Total plan price in INR (₹)
+  startDate      DateTime
+  endDate        DateTime
+  status         String    @default("Active") // "Active", "Paused", "Expired"
+  frequency      String    @default("Daily")  // "Daily", "Weekdays", "Alternate Days"
+  pauseStartDate DateTime?
+  resumeDate     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model JuicePlan {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  juiceId      Int
+  deliveryDate DateTime
+  deliveryTime String   @default("Morning") // "Morning" or "Afternoon"
+  frequency    String   @default("Daily")   // "Daily", "Weekdays", "Alternate Days"
+  createdAt    DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  juice        Juice    @relation(fields: [juiceId], references: [id], onDelete: Cascade)
+}
+
+model Wallet {
+  id           Int           @id @default(autoincrement())
+  userId       Int           @unique
+  balance      Int           @default(0) // Stored in INR (₹), never negative
+  updatedAt    DateTime      @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  walletId    Int
+  amount      Int      // Amount in INR (₹)
+  type        String   // "CREDIT" or "DEBIT"
+  description String
+  status      String   @default("Completed") // "Completed", "Pending", "Failed"
+  createdAt   DateTime @default(now())
+
+  wallet      Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+}
+
+model Delivery {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  juiceId      Int
+  deliveryDate DateTime
+  deliveryTime String   @default("Morning")
+  status       String   @default("Scheduled") // "Delivered", "Scheduled", "Skipped"
+  createdAt    DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  juice        Juice    @relation(fields: [juiceId], references: [id], onDelete: Cascade)
+}
