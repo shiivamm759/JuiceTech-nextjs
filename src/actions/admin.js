@@ -60,6 +60,7 @@ export async function updateJuicePriceAction(_prevState, formData) {
     const updated = await adminUpdateJuicePrice(juiceId, price);
 
     revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/planner");
     revalidatePath("/juices");
     revalidatePath("/");
     return {
@@ -98,6 +99,7 @@ export async function createJuiceAction(_prevState, formData) {
     });
 
     revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/planner");
     revalidatePath("/juices");
     revalidatePath("/");
     return { success: true, message: `Added "${juice.name}" to the JuiceTech menu.` };

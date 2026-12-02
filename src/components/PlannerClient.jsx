@@ -1,10 +1,15 @@
 "use client";
 
 import { useActionState, useOptimistic, useState } from "react";
-import { CalendarPlus, Trash2 } from "lucide-react";
-import { addJuicePlanAction, removeJuicePlanAction } from "@/actions/planner";
+import { CalendarPlus, PlusCircle, Trash2 } from "lucide-react";
+import {
+  addCustomJuiceMenuAction,
+  addJuicePlanAction,
+  removeJuicePlanAction,
+} from "@/actions/planner";
 
 const initialState = { success: false, error: null, message: null };
+const initialMenuState = { success: false, error: null, message: null };
 
 function getMultiplier(frequency) {
   if (frequency === "Daily") return 7;
@@ -26,7 +31,12 @@ export default function PlannerClient({ juices, initialPlans, preselectedJuiceId
     return tomorrow.toISOString().split("T")[0];
   });
 
+  const [showAddMenu, setShowAddMenu] = useState(false);
   const [state, formAction, isPending] = useActionState(addJuicePlanAction, initialState);
+  const [menuState, menuFormAction, isAddingMenu] = useActionState(
+    addCustomJuiceMenuAction,
+    initialMenuState
+  );
 
   // React 19 Optimistic UI Updates for removing planned items instantly
   const [optimisticPlans, removeOptimisticPlan] = useOptimistic(
@@ -49,11 +59,150 @@ export default function PlannerClient({ juices, initialPlans, preselectedJuiceId
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
       <div className="card" style={{ padding: "24px" }}>
-        <h1 style={{ fontSize: "1.55rem", marginBottom: "6px" }}>Juice Planner</h1>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+            marginBottom: "6px",
+          }}
+        >
+          <h1 style={{ fontSize: "1.55rem" }}>Juice Planner</h1>
+          <button
+            type="button"
+            onClick={() => setShowAddMenu((prev) => !prev)}
+            className="btn btn-outline btn-sm"
+          >
+            <PlusCircle size={16} />
+            {showAddMenu ? "Close Add Menu" : "Add New Juice to Menu"}
+          </button>
+        </div>
         <p style={{ color: "var(--color-text-muted)", marginBottom: "20px" }}>
           Schedule your daily cold-pressed juices, choose your delivery slot, and
           preview your weekly cost estimate.
         </p>
+
+        {showAddMenu && (
+          <div
+            style={{
+              marginBottom: "22px",
+              padding: "18px",
+              borderRadius: "var(--radius-sm)",
+              backgroundColor: "rgba(255, 249, 237, 0.9)",
+              border: "1px solid var(--color-border)",
+            }}
+          >
+            <h2 style={{ fontSize: "1.1rem", marginBottom: "12px" }}>
+              Add New Juice Menu Item
+            </h2>
+            {menuState?.error && (
+              <div className="alert alert-error">{menuState.error}</div>
+            )}
+            {menuState?.success && menuState?.message && (
+              <div className="alert alert-success">{menuState.message}</div>
+            )}
+            <form action={menuFormAction}>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+                  gap: "12px",
+                }}
+              >
+                <div className="form-group">
+                  <label htmlFor="menu-name" className="form-label">
+                    Juice Name
+                  </label>
+                  <input
+                    id="menu-name"
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="e.g. Pomegranate Glow"
+                    className="form-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="menu-category" className="form-label">
+                    Category
+                  </label>
+                  <input
+                    id="menu-category"
+                    name="category"
+                    type="text"
+                    required
+                    defaultValue="Custom"
+                    className="form-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="menu-price" className="form-label">
+                    Price (₹)
+                  </label>
+                  <input
+                    id="menu-price"
+                    name="price"
+                    type="number"
+                    min={20}
+                    max={2000}
+                    required
+                    defaultValue={140}
+                    className="form-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="menu-image" className="form-label">
+                    Bottle Style
+                  </label>
+                  <select id="menu-image" name="image" className="form-select">
+                    <option value="/images/orange-sunrise.jpg">Citrus Bottle</option>
+                    <option value="/images/green-detox.jpg">Green Detox Bottle</option>
+                    <option value="/images/watermelon-splash.jpg">Watermelon Bottle</option>
+                    <option value="/images/mango-bliss.jpg">Tropical Mango Bottle</option>
+                    <option value="/images/pineapple-punch.jpg">Pineapple Bottle</option>
+                    <option value="/images/abc-juice.jpg">Ruby ABC Bottle</option>
+                  </select>
+                </div>
+              </div>
+              <div className="form-group">
+                <label htmlFor="menu-ingredients" className="form-label">
+                  Ingredients
+                </label>
+                <input
+                  id="menu-ingredients"
+                  name="ingredients"
+                  type="text"
+                  required
+                  placeholder="Pomegranate, Mint, Lemon"
+                  className="form-input"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="menu-description" className="form-label">
+                  Short Description
+                </label>
+                <input
+                  id="menu-description"
+                  name="description"
+                  type="text"
+                  required
+                  placeholder="Freshly pressed pomegranate with cooling mint."
+                  className="form-input"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isAddingMenu}
+                className="btn btn-accent btn-sm"
+              >
+                <PlusCircle size={16} />
+                {isAddingMenu ? "Adding to Menu..." : "Save to Juice Menu"}
+              </button>
+            </form>
+          </div>
+        )}
 
         {state?.error && <div className="alert alert-error">{state.error}</div>}
         {state?.success && state?.message && (
