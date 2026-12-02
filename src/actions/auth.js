@@ -89,6 +89,7 @@ export async function loginAction(_prevState, formData) {
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const password = String(formData.get("password") || "");
   const redirectTo = String(formData.get("redirectTo") || "/dashboard");
+  const expectedRole = String(formData.get("expectedRole") || "");
 
   const validation = validateLogin({ email, password });
   if (!validation.valid) {
@@ -106,6 +107,16 @@ export async function loginAction(_prevState, formData) {
       return {
         success: false,
         error: "Invalid email or password.",
+      };
+    }
+
+    if (expectedRole && user.role !== expectedRole) {
+      return {
+        success: false,
+        error:
+          expectedRole === "ADMIN"
+            ? "This account is not an Admin account. Please switch to Customer Login."
+            : "This is an Admin account. Please switch to Admin Login.",
       };
     }
 
