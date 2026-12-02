@@ -10,11 +10,13 @@ import {
   Repeat,
   Search,
   ShieldAlert,
+  Trash2,
   Truck,
   Users,
 } from "lucide-react";
 import {
   createJuiceAction,
+  deleteJuiceAction,
   updateDeliveryStatusAction,
   updateJuicePriceAction,
   updateSubscriptionStatusAction,
@@ -41,6 +43,10 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
   const [delState, delAction] = useActionState(updateDeliveryStatusAction, initialState);
   const [subState, subAction] = useActionState(updateSubscriptionStatusAction, initialState);
   const [priceState, priceAction] = useActionState(updateJuicePriceAction, initialState);
+  const [deleteJuiceState, deleteJuiceFormAction] = useActionState(
+    deleteJuiceAction,
+    initialState
+  );
   const [createState, createAction, isCreating] = useActionState(
     createJuiceAction,
     initialState
@@ -50,14 +56,20 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
     delState?.error ||
     subState?.error ||
     priceState?.error ||
+    deleteJuiceState?.error ||
     createState?.error ||
     delState?.message ||
     subState?.message ||
     priceState?.message ||
+    deleteJuiceState?.message ||
     createState?.message;
 
   const isError = Boolean(
-    delState?.error || subState?.error || priceState?.error || createState?.error
+    delState?.error ||
+      subState?.error ||
+      priceState?.error ||
+      deleteJuiceState?.error ||
+      createState?.error
   );
 
   const totalWalletBalance = users.reduce(
@@ -513,8 +525,7 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
 
           <div className={styles.juiceGrid}>
             {juices.map((juice) => (
-              <form key={juice.id} action={priceAction} className={styles.juiceItem}>
-                <input type="hidden" name="juiceId" value={juice.id} />
+              <div key={juice.id} className={styles.juiceItem}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <strong>{juice.name}</strong>
                   <span className="badge badge-accent">{juice.category}</span>
@@ -523,19 +534,37 @@ export default function AdminClient({ users, subscriptions, deliveries, juices }
                   {juice.ingredients}
                 </div>
                 <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "auto" }}>
-                  <input
-                    type="number"
-                    name="price"
-                    min={20}
-                    defaultValue={juice.price}
-                    className="form-input"
-                    style={{ padding: "7px 10px" }}
-                  />
-                  <button type="submit" className="btn btn-outline btn-sm">
-                    Set ₹
-                  </button>
+                  <form
+                    action={priceAction}
+                    style={{ display: "flex", gap: "8px", alignItems: "center", flex: 1 }}
+                  >
+                    <input type="hidden" name="juiceId" value={juice.id} />
+                    <input
+                      type="number"
+                      name="price"
+                      min={20}
+                      defaultValue={juice.price}
+                      className="form-input"
+                      style={{ padding: "7px 10px" }}
+                    />
+                    <button type="submit" className="btn btn-outline btn-sm">
+                      Set ₹
+                    </button>
+                  </form>
+                  <form action={deleteJuiceFormAction}>
+                    <input type="hidden" name="juiceId" value={juice.id} />
+                    <button
+                      type="submit"
+                      className="btn btn-danger btn-sm"
+                      style={{ padding: "8px 10px" }}
+                      title={`Delete ${juice.name}`}
+                      aria-label={`Delete ${juice.name}`}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </form>
                 </div>
-              </form>
+              </div>
             ))}
           </div>
 

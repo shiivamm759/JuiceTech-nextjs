@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { hasRole, requireUser } from "@/lib/auth";
 import {
   adminCreateJuice,
+  adminDeleteJuice,
   adminUpdateDeliveryStatus,
   adminUpdateJuicePrice,
   adminUpdateSubscriptionStatus,
@@ -103,6 +104,25 @@ export async function createJuiceAction(_prevState, formData) {
     revalidatePath("/juices");
     revalidatePath("/");
     return { success: true, message: `Added "${juice.name}" to the JuiceTech menu.` };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+export async function deleteJuiceAction(_prevState, formData) {
+  try {
+    await requireAdmin();
+    const juiceId = formData.get("juiceId");
+    const deleted = await adminDeleteJuice(juiceId);
+
+    revalidatePath("/dashboard/admin");
+    revalidatePath("/dashboard/planner");
+    revalidatePath("/juices");
+    revalidatePath("/");
+    return {
+      success: true,
+      message: `Deleted "${deleted.name}" from the JuiceTech menu.`,
+    };
   } catch (error) {
     return { success: false, error: error.message };
   }

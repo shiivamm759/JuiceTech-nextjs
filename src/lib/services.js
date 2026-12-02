@@ -431,3 +431,15 @@ export async function adminUpdateJuicePrice(juiceId, price) {
     })
   );
 }
+
+export async function adminDeleteJuice(juiceId) {
+  const id = Number(juiceId);
+  if (Number.isNaN(id)) {
+    throw new Error("Invalid juice ID.");
+  }
+  return withDbRetry(() =>
+    prisma.juice.delete({
+      where: { id },
+    })
+  );
+}
