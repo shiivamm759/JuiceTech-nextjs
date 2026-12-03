@@ -3,18 +3,16 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "./lib/session";
 
 /**
  * Next.js 16 Proxy (Unit VI: Proxy & Protected Routes)
- * - Unauthenticated users on /dashboard/* -> /login
+ * - Unauthenticated users on /dashboard/* or /admin/* -> /login
  * - Authenticated users on /login or /register -> role home
- * Note: Role-based redirects between /dashboard and /dashboard/admin are enforced
- * by requireCustomer() and requireAdmin() using the live database role so
- * updating a user's role in Supabase never causes a stale-cookie redirect loop.
+ * Role-based redirects are enforced in Server Components using live DB role.
  */
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await verifySessionToken(token) : null;
 
-  if (pathname.startsWith("/dashboard") && !session) {
+  if ((pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) && !session) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
@@ -29,5 +27,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/login", "/register"],
 };

@@ -20,6 +20,7 @@ const TRANSIENT_MESSAGES = [
   "Server has closed the connection",
   "Can't reach database server",
   "Connection terminated unexpectedly",
+  "Unable to start a transaction",
   "ECONNRESET",
 ];
 

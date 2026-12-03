@@ -6,6 +6,8 @@ import {
   CalendarDays,
   CreditCard,
   LayoutDashboard,
+  LifeBuoy,
+  MessageSquareHeart,
   PackageCheck,
   Repeat,
   ShieldCheck,
@@ -21,6 +23,8 @@ const customerLinks = [
   { href: "/dashboard/subscription", label: "Subscription", icon: Repeat },
   { href: "/dashboard/wallet", label: "Digital Wallet", icon: CreditCard },
   { href: "/dashboard/deliveries", label: "Deliveries", icon: PackageCheck },
+  { href: "/dashboard/helpdesk", label: "Helpdesk", icon: LifeBuoy },
+  { href: "/dashboard/feedback", label: "Feedback", icon: MessageSquareHeart },
   { href: "/dashboard/profile", label: "Profile", icon: User },
 ];
 

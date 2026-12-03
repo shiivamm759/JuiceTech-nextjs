@@ -107,3 +107,73 @@ export function validateRechargeAmount(amount) {
   }
   return { valid: true, amount: num };
 }
+
+export const TICKET_CATEGORIES = [
+  "Order",
+  "Payment",
+  "Subscription",
+  "Delivery",
+  "Account",
+  "Other",
+];
+
+export const TICKET_STATUSES = [
+  "Open",
+  "In Progress",
+  "Awaiting Customer",
+  "Resolved",
+  "Closed",
+];
+
+export const TICKET_PRIORITIES = ["Low", "Medium", "High", "Urgent"];
+
+export const FEEDBACK_CATEGORIES = [
+  "Product",
+  "Delivery",
+  "Service",
+  "Website",
+  "Overall Experience",
+];
+
+export function validateSupportTicket({ category, subject, description }) {
+  if (!TICKET_CATEGORIES.includes(category)) {
+    return { valid: false, error: "Please select a valid ticket category." };
+  }
+  if (!subject || subject.trim().length < 4 || subject.trim().length > 140) {
+    return {
+      valid: false,
+      error: "Subject must be between 4 and 140 characters.",
+    };
+  }
+  if (!description || description.trim().length < 10) {
+    return {
+      valid: false,
+      error: "Please describe your issue in at least 10 characters.",
+    };
+  }
+  return { valid: true };
+}
+
+export function validateSupportMessage(message) {
+  if (!message || message.trim().length < 2) {
+    return { valid: false, error: "Message cannot be empty." };
+  }
+  return { valid: true };
+}
+
+export function validateFeedback({ category, rating, message }) {
+  if (!FEEDBACK_CATEGORIES.includes(category)) {
+    return { valid: false, error: "Please select a valid feedback category." };
+  }
+  const numRating = Number(rating);
+  if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
+    return { valid: false, error: "Rating must be between 1 and 5 stars." };
+  }
+  if (!message || message.trim().length < 5) {
+    return {
+      valid: false,
+      error: "Please enter a feedback message (at least 5 characters).",
+    };
+  }
+  return { valid: true, rating: numRating };
+}

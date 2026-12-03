@@ -443,3 +443,243 @@ export async function adminDeleteJuice(juiceId) {
     })
   );
 }
+
+/**
+ * ============================================================================
+ * HELPDESK / CUSTOMER SUPPORT SERVICES
+ * ============================================================================
+ */
+
+function generateUniqueTicketCode() {
+  const year = new Date().getFullYear();
+  const rand = Math.floor(100000 + Math.random() * 900000);
+  return `JT-${year}-${rand}`;
+}
+
+export async function createSupportTicket(
+  userId,
+  { category, subject, description, orderId }
+) {
+  const ticketId = generateUniqueTicketCode();
+  const cleanSubject = subject.trim();
+  const cleanDescription = description.trim();
+  const cleanOrderId = orderId ? orderId.trim() : null;
+
+  return withDbRetry(() =>
+    prisma.supportTicket.create({
+      data: {
+        ticketId,
+        userId,
+        category,
+        subject: cleanSubject,
+        description: cleanDescription,
+        orderId: cleanOrderId || null,
+        status: "Open",
+        priority: "Medium",
+        messages: {
+          create: {
+            senderId: userId,
+            senderRole: "CUSTOMER",
+            message: cleanDescription,
+          },
+        },
+      },
+    })
+  );
+}
+
+export async function getCustomerSupportTickets(userId) {
+  return withDbRetry(() =>
+    prisma.supportTicket.findMany({
+      where: { userId },
+      orderBy: { updatedAt: "desc" },
+    })
+  );
+}
+
+export async function getSupportTicketByCode(ticketCode, user) {
+  return withDbRetry(async () => {
+    const ticket = await prisma.supportTicket.findUnique({
+      where: { ticketId: ticketCode },
+      include: {
+        user: {
+          select: { id: true, name: true, email: true, phone: true },
+        },
+        messages: {
+          include: {
+            sender: { select: { id: true, name: true, role: true } },
+          },
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    });
+
+    if (!ticket) return null;
+
+    // Strict ownership enforcement: Customers can only view their own tickets
+    if (user.role !== "ADMIN" && ticket.userId !== user.id) {
+      return null;
+    }
+
+    return ticket;
+  });
+}
+
+export async function addSupportMessage({ ticketCode, user, message }) {
+  const cleanMsg = message.trim();
+  return withDbRetry(async () => {
+    const ticket = await prisma.supportTicket.findUnique({
+      where: { ticketId: ticketCode },
+    });
+
+    if (!ticket) {
+      throw new Error("Support ticket not found.");
+    }
+
+    if (user.role !== "ADMIN" && ticket.userId !== user.id) {
+      throw new Error("Forbidden: You do not have access to this ticket.");
+    }
+
+    const [created] = await prisma.$transaction([
+      prisma.supportMessage.create({
+        data: {
+          ticketId: ticket.id,
+          senderId: user.id,
+          senderRole: user.role === "ADMIN" ? "ADMIN" : "CUSTOMER",
+          message: cleanMsg,
+        },
+      }),
+      prisma.supportTicket.update({
+        where: { id: ticket.id },
+        data: { updatedAt: new Date() },
+      }),
+    ]);
+
+    return created;
+  });
+}
+
+export async function getAllSupportTicketsForAdmin({
+  search = "",
+  status = "ALL",
+  category = "ALL",
+  priority = "ALL",
+} = {}) {
+  return withDbRetry(async () => {
+    const tickets = await prisma.supportTicket.findMany({
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+        _count: { select: { messages: true } },
+      },
+      orderBy: { updatedAt: "desc" },
+    });
+
+    const q = search.trim().toLowerCase();
+    return tickets.filter((t) => {
+      const matchStatus = status === "ALL" || t.status === status;
+      const matchCategory = category === "ALL" || t.category === category;
+      const matchPriority = priority === "ALL" || t.priority === priority;
+      const matchSearch =
+        !q ||
+        t.ticketId.toLowerCase().includes(q) ||
+        t.subject.toLowerCase().includes(q) ||
+        t.user?.name?.toLowerCase().includes(q) ||
+        t.user?.email?.toLowerCase().includes(q);
+      return matchStatus && matchCategory && matchPriority && matchSearch;
+    });
+  });
+}
+
+export async function adminUpdateSupportTicket(ticketCode, { status, priority }) {
+  return withDbRetry(() =>
+    prisma.supportTicket.update({
+      where: { ticketId: ticketCode },
+      data: {
+        ...(status ? { status } : {}),
+        ...(priority ? { priority } : {}),
+      },
+    })
+  );
+}
+
+/**
+ * ============================================================================
+ * CUSTOMER FEEDBACK SERVICES (Separate from Helpdesk)
+ * ============================================================================
+ */
+
+export async function createFeedback(
+  userId,
+  { category, rating, message, orderId }
+) {
+  return withDbRetry(() =>
+    prisma.feedback.create({
+      data: {
+        userId,
+        category,
+        rating: Number(rating),
+        message: message.trim(),
+        orderId: orderId ? orderId.trim() : null,
+      },
+    })
+  );
+}
+
+export async function getCustomerFeedbacks(userId) {
+  return withDbRetry(() =>
+    prisma.feedback.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+    })
+  );
+}
+
+export async function getAdminFeedbacksAndAnalytics({
+  search = "",
+  category = "ALL",
+  rating = "ALL",
+} = {}) {
+  return withDbRetry(async () => {
+    const allFeedbacks = await prisma.feedback.findMany({
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const totalCount = allFeedbacks.length;
+    const averageRating =
+      totalCount > 0
+        ? Number(
+            (
+              allFeedbacks.reduce((sum, f) => sum + f.rating, 0) / totalCount
+            ).toFixed(1)
+          )
+        : 0;
+    const fiveStarCount = allFeedbacks.filter((f) => f.rating === 5).length;
+    const lowRatingCount = allFeedbacks.filter((f) => f.rating <= 2).length;
+
+    const q = search.trim().toLowerCase();
+    const filtered = allFeedbacks.filter((f) => {
+      const matchCategory = category === "ALL" || f.category === category;
+      const matchRating = rating === "ALL" || f.rating === Number(rating);
+      const matchSearch =
+        !q ||
+        f.message.toLowerCase().includes(q) ||
+        f.user?.name?.toLowerCase().includes(q) ||
+        f.user?.email?.toLowerCase().includes(q) ||
+        (f.orderId && f.orderId.toLowerCase().includes(q));
+      return matchCategory && matchRating && matchSearch;
+    });
+
+    return {
+      feedbacks: filtered,
+      analytics: {
+        totalCount,
+        averageRating,
+        fiveStarCount,
+        lowRatingCount,
+      },
+    };
+  });
+}
