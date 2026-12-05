@@ -67,6 +67,16 @@ const TESTIMONIALS = [
     fullStory:
       "The Juice Planner lets me alternate ABC Juice and Mango Bliss through the week, and recharging my Digital Wallet takes seconds. It genuinely tastes cold-pressed and homemade with zero added sugar.",
   },
+  {
+    name: "Kabir Kapoor",
+    city: "Pune",
+    plan: "Starter Plan",
+    favorite: "Watermelon Splash",
+    quote:
+      "Chilled Watermelon Splash after my morning run feels incredible—light, hydrating, and zero added sugar.",
+    fullStory:
+      "I tried the 7-day Starter pack for post-run hydration and got hooked immediately. Watermelon Splash and Green Detox arrive chilled right on schedule every morning.",
+  },
 ];
 
 export default async function HomePage() {

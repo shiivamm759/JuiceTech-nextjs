@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Sparkles, Star, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play, Sparkles, Star, X } from "lucide-react";
 import styles from "./TestimonialsSection.module.css";
 
 export default function TestimonialsSection({ testimonials = [] }) {
   const [selected, setSelected] = useState(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const viewportRef = useRef(null);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -19,35 +21,93 @@ export default function TestimonialsSection({ testimonials = [] }) {
     }
   }, [selected]);
 
+  if (!testimonials || testimonials.length === 0) {
+    return null;
+  }
+
+  // Duplicate list once for seamless infinite horizontal sliding
+  const loopItems = [...testimonials, ...testimonials];
+
+  function scrollByCard(direction) {
+    setIsPaused(true);
+    if (viewportRef.current) {
+      viewportRef.current.scrollBy({
+        left: direction * 372,
+        behavior: "smooth",
+      });
+    }
+  }
+
   return (
     <>
-      <div className={styles.grid}>
-        {testimonials.map((t) => (
-          <button
-            key={t.name}
-            type="button"
-            className={styles.card}
-            onClick={() => setSelected(t)}
-          >
-            <div>
-              <div className={styles.badgeRow}>
-                <span className={styles.verified}>
-                  <Sparkles size={15} />
-                  Verified Subscriber
-                </span>
-                <span className={styles.readHint}>Click to view →</span>
-              </div>
-              <p className={styles.quote} style={{ marginTop: "10px" }}>
-                &ldquo;{t.quote}&rdquo;
-              </p>
-            </div>
+      <div className={styles.carouselWrap}>
+        <div className={styles.controlsBar}>
+          <span className={styles.hint}>
+            Hover to pause • Click any story to read more
+          </span>
+          <div className={styles.controls}>
+            <button
+              type="button"
+              className={styles.controlBtn}
+              onClick={() => scrollByCard(-1)}
+              aria-label="Slide testimonials left"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              className={styles.controlBtn}
+              onClick={() => setIsPaused((prev) => !prev)}
+              aria-label={isPaused ? "Resume testimonials" : "Pause testimonials"}
+            >
+              {isPaused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+            <button
+              type="button"
+              className={styles.controlBtn}
+              onClick={() => scrollByCard(1)}
+              aria-label="Slide testimonials right"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
 
-            <div>
-              <div className={styles.authorName}>{t.name}</div>
-              <div className={styles.authorCity}>{t.city}</div>
-            </div>
-          </button>
-        ))}
+        <div ref={viewportRef} className={styles.viewport}>
+          <div
+            className={`${styles.track} ${
+              isPaused || selected ? styles.trackPaused : ""
+            }`}
+          >
+            {loopItems.map((t, idx) => (
+              <div key={`${t.name}-${idx}`} className={styles.slideItem}>
+                <button
+                  type="button"
+                  className={styles.card}
+                  onClick={() => setSelected(t)}
+                >
+                  <div>
+                    <div className={styles.badgeRow}>
+                      <span className={styles.verified}>
+                        <Sparkles size={15} />
+                        Verified Subscriber
+                      </span>
+                      <span className={styles.readHint}>Click to view →</span>
+                    </div>
+                    <p className={styles.quote} style={{ marginTop: "10px" }}>
+                      &ldquo;{t.quote}&rdquo;
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className={styles.authorName}>{t.name}</div>
+                    <div className={styles.authorCity}>{t.city}</div>
+                  </div>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {selected && (
