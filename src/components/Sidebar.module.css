@@ -16,6 +16,18 @@
   top: 92px;
 }
 
+:global(:root[data-theme="dark"]) .sidebar {
+  background-color: rgba(22, 34, 24, 0.82);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root[data-theme="system"]) .sidebar {
+    background-color: rgba(22, 34, 24, 0.82);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
 .userBox {
   padding: 12px;
   border-radius: var(--radius-sm);

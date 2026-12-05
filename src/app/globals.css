@@ -29,6 +29,46 @@
   --max-width: 1200px;
 }
 
+:root[data-theme="dark"] {
+  --color-primary: #43a047;
+  --color-primary-dark: #2e7d32;
+  --color-primary-light: rgba(67, 160, 71, 0.2);
+  --color-secondary: #1b281d;
+  --color-accent: #ff9f43;
+  --color-accent-dark: #ffb366;
+  --color-accent-light: rgba(255, 159, 67, 0.2);
+  --color-bg: #0f1811;
+  --color-surface: #162218;
+  --color-text: #eef5ef;
+  --color-text-muted: #a6b8a8;
+  --color-border: #27392a;
+  --color-danger: #f87171;
+  --color-danger-light: rgba(248, 113, 113, 0.18);
+  --color-warning: #fbbf24;
+  --color-warning-light: rgba(251, 191, 36, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --color-primary: #43a047;
+    --color-primary-dark: #2e7d32;
+    --color-primary-light: rgba(67, 160, 71, 0.2);
+    --color-secondary: #1b281d;
+    --color-accent: #ff9f43;
+    --color-accent-dark: #ffb366;
+    --color-accent-light: rgba(255, 159, 67, 0.2);
+    --color-bg: #0f1811;
+    --color-surface: #162218;
+    --color-text: #eef5ef;
+    --color-text-muted: #a6b8a8;
+    --color-border: #27392a;
+    --color-danger: #f87171;
+    --color-danger-light: rgba(248, 113, 113, 0.18);
+    --color-warning: #fbbf24;
+    --color-warning-light: rgba(251, 191, 36, 0.18);
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -73,6 +113,46 @@ input,
 select,
 textarea {
   font-family: inherit;
+}
+
+:root[data-theme="dark"] body {
+  background-image:
+    radial-gradient(circle at 12% 15%, rgba(67, 160, 71, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(255, 159, 67, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 52% 85%, rgba(22, 34, 24, 0.9) 0%, transparent 55%);
+}
+
+:root[data-theme="dark"] .card {
+  background-color: rgba(22, 34, 24, 0.82);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="dark"] .form-input,
+:root[data-theme="dark"] .form-select,
+:root[data-theme="dark"] .form-textarea {
+  background-color: #101a12;
+  color: var(--color-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] body {
+    background-image:
+      radial-gradient(circle at 12% 15%, rgba(67, 160, 71, 0.16) 0%, transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(255, 159, 67, 0.12) 0%, transparent 40%),
+      radial-gradient(circle at 52% 85%, rgba(22, 34, 24, 0.9) 0%, transparent 55%);
+  }
+
+  :root[data-theme="system"] .card {
+    background-color: rgba(22, 34, 24, 0.82);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  :root[data-theme="system"] .form-input,
+  :root[data-theme="system"] .form-select,
+  :root[data-theme="system"] .form-textarea {
+    background-color: #101a12;
+    color: var(--color-text);
+  }
 }
 
 .container {

@@ -8,6 +8,18 @@
   border-bottom: 1px solid rgba(236, 231, 220, 0.85);
 }
 
+:global(:root[data-theme="dark"]) .header {
+  background-color: rgba(15, 24, 17, 0.84);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root[data-theme="system"]) .header {
+    background-color: rgba(15, 24, 17, 0.84);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
 .inner {
   width: 100%;
   max-width: 1380px;

@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
+import ThemeToggle from "./ThemeToggle";
 
 export default function AdminShell({ user, children }) {
   return (
@@ -114,7 +115,8 @@ export default function AdminShell({ user, children }) {
             </nav>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            <ThemeToggle compact />
             <span
               style={{
                 fontSize: "0.85rem",

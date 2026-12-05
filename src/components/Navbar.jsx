@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Citrus, Menu, X } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
+import ThemeToggle from "./ThemeToggle";
 import styles from "./Navbar.module.css";
 
 export default function Navbar({ user }) {
@@ -44,6 +45,7 @@ export default function Navbar({ user }) {
         </nav>
 
         <div className={styles.actions}>
+          <ThemeToggle />
           {user ? (
             <>
               <Link
@@ -93,6 +95,12 @@ export default function Navbar({ user }) {
             </Link>
           ))}
           <hr style={{ border: "none", borderTop: "1px solid var(--color-border)" }} />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-text-muted)" }}>
+              Theme
+            </span>
+            <ThemeToggle />
+          </div>
           {user ? (
             <>
               <Link
